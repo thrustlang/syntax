@@ -59,11 +59,11 @@ staticAssert(sizeOf(u32) == 4, "u32 must be 4 bytes");
 ### Compiler information
 
 - ``compilerVersion()`` Returns the compiler version as a constant string.
-- ``debugBuild()`` Returns ``true`` when the compiler is a debug build.
+- ``isDebugBuild()`` Returns ``true`` when the compiler is a debug build.
 
 ```thrust
 if stringLength(compilerVersion()) == 0 { return 1; }
-if debugBuild() != false { return 2; }
+if isDebugBuild() != false { return 2; }
 ```
 
 ### Strings
@@ -95,9 +95,9 @@ The compiler targets a machine described by its target triple. These builtins re
 - ``isUnix()``, ``isLinux()``, ``isWindows()``, ``isDarwin()``, ``isApple()``, ``isAix()``, ``isBSD()``, ``isFreeBSD()``, ``isNetBSD()``, ``isOpenBSD()``, ``isAndroid()``, ``isIOS()``, ``isSolaris()``, ``isHaiku()`` Return whether the target runs on that platform or OS family. ``isUnix()`` is true for any Unix-like target (Linux, Darwin/macOS, BSDs, Solaris/Illumos, AIX, Haiku).
 - ``is64Bit()``, ``is32Bit()`` Return the pointer width.
 - ``isBigEndian()``, ``isLittleEndian()`` Return the endianness.
-- ``isX86()``, ``isX8664()``, ``isArm()``, ``isAarch64()``, ``isRiscv64()``, ``isPpc()``, ``isPpc64()``, ``isMips64()``, ``isSystemz()``, ``isLoongarch64()``, ``isWasm()``, ``isWasm32()``, ``isWasm64()`` Return the target architecture.
+- ``isX86()``, ``isX86_64()``, ``isArm()``, ``isAarch64()``, ``isRiscV64()``, ``isPPC()``, ``isPPC64()``, ``isMips64()``, ``isSystemZ()``, ``isLoongarch64()``, ``isWasm()``, ``isWasm32()``, ``isWasm64()`` Return the target architecture.
 - ``isElf()``, ``isMachO()``, ``isCoff()`` Return the object file format.
-- ``hasPosixThreads()``, ``hasSysvAbi()`` Return platform capabilities.
+- ``hasPosixThreads()``, ``hasSysVABI()`` Return platform capabilities.
 - ``pointerWidth()``, ``isizeWidth()``, ``usizeWidth()`` Return the width in bits of ``ptr``, ``ssize``, and ``usize``, as ``usize``.
 - ``pointerAlign()``, ``maxAlignment()`` Return the alignment in bytes of a pointer and the maximum supported alignment, as ``usize``.
 - ``targetCPU()``, ``targetCpuFeatures()`` Return the target CPU name and its enabled features as constant strings.

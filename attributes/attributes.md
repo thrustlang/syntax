@@ -76,7 +76,7 @@ Variadic prototypes without a body normally represent external functions and the
 
 ### Compile-time conditionals
 
-- ``@if``, ``@elif``, ``@else`` Select code at compile time. See ``statements/compiletime.md``.
+- ``@if``, ``@else`` Select code at compile time. See ``statements/compiletime.md``.
 
 ## Unstable attributes
 

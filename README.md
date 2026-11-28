@@ -31,13 +31,13 @@ The compiler recognizes these stable top-level declarations:
 - ``intrinsic`` Compiler intrinsic declarations.
 - ``import`` Module imports.
 - ``directive`` Compiler directives.
-- ``@if`` / ``@elif`` / ``@else`` Compile-time conditional declarations.
+- ``@if`` / ``@else`` Compile-time conditional declarations.
 
 The unstable top-level declarations are ``asm fn``, ``global_asm``, ``embedded``, and ``importC``. The ``asm`` expression and the ``NativeVector`` type with its ``native[...]`` constructor are also unstable.
 
-Stable statement forms include blocks, ``return``, local ``static``, local ``const``, local ``struct``, local ``type``, local ``enum``, ``var``, ``if`` / ``elif`` / ``else``, ``@if`` / ``@elif`` / ``@else``, ``for``, ``while``, ``loop``, ``continue``, ``continueall``, ``break``, ``breakall``, ``defer``, and expression statements.
+Stable statement forms include blocks, ``return``, local ``static``, local ``const``, local ``struct``, local ``type``, local ``enum``, ``var``, ``if`` / ``else if`` / ``else``, ``@if`` / ``@else``, ``for``, ``while``, ``loop``, ``continue``, ``continueall``, ``break``, ``breakall``, ``defer``, and expression statements.
 
-The lexer reserves these stable keywords and literals: ``var``, ``fn``, ``if``, ``elif``, ``else``, ``for``, ``while``, ``loop``, ``true``, ``false``, ``or``, ``and``, ``const``, ``struct``, ``return``, ``break``, ``continue``, ``breakall``, ``continueall``, ``defer``, ``pass``, ``nullptr``, ``as``, ``deref``, ``type``, ``enum``, ``alloc``, ``address``, ``addr``, ``load``, ``write``, ``fixed``, ``ref``, ``mut``, ``static``, ``unreachable``, ``intrinsic``, ``new``, ``import``, ``only``, and ``directive``.
+The lexer reserves these stable keywords and literals: ``var``, ``fn``, ``if``, ``else``, ``for``, ``while``, ``loop``, ``true``, ``false``, ``or``, ``and``, ``const``, ``struct``, ``return``, ``break``, ``continue``, ``breakall``, ``continueall``, ``defer``, ``pass``, ``nullptr``, ``as``, ``deref``, ``type``, ``enum``, ``alloc``, ``address``, ``addr``, ``load``, ``write``, ``fixed``, ``ref``, ``mut``, ``static``, ``unreachable``, ``intrinsic``, ``new``, ``import``, ``only``, and ``directive``.
 
 The lexer reserves these unstable keywords, types, and attributes when unstable mode is enabled: ``asm``, ``global_asm``, ``native``, ``NativeVector``, ``embedded``, ``importC``, and ``@simd``. The ``#asm{...}`` raw block is also tokenized only in unstable mode. Using any of them in stable mode reports ``E0001`` with the help ``You must pass '-mode unstable' to access it.``
 

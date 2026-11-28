@@ -4,7 +4,7 @@
 
 <img src= "https://github.com/thrustlang/.github/blob/main/assets/standard-text-separator.png" alt= "standard-separator" style= "width: 1hv;"> </img>
 
-The ``@if``, ``@elif``, and ``@else`` attributes pick code at compile time. The condition must fold to a constant boolean, and the branch that is not taken is dropped before code generation. This is how the same source can adapt to the target platform.
+The ``@if`` and ``@else`` attributes pick code at compile time. The condition must fold to a constant boolean, and the branch that is not taken is dropped before code generation. This is how the same source can adapt to the target platform.
 
 The condition can use the target builtins from ``builtins/README.md``, such as ``isUnix()``, ``isLinux()`` or ``is64Bit()``.
 
@@ -16,7 +16,7 @@ fn main() s32 @public {
 
     @if(false) {
         count += 1;
-    } @elif(true) {
+    } @else if(true) {
         count += 2;
     } @else {
         count += 100;
@@ -32,7 +32,7 @@ The branches can also hold a single statement without braces.
 @if(true) var a: s32 = 5; @else var a: s32 = 9999;
 ```
 
-The form ``@else if(condition)`` is also accepted and behaves like an ``@elif`` branch.
+Chain further conditions with ``@else if(condition)``.
 
 ## At the top level
 
@@ -40,7 +40,7 @@ Compile-time conditionals also work at the top level, selecting between function
 
 ```thrust
 @if(isWindows()) import "win.thrust" only { platform };
-@elif(isLinux()) import "linux.thrust" only { platform };
+@else if(isLinux()) import "linux.thrust" only { platform };
 @else import "other.thrust" only { platform };
 ```
 
@@ -51,7 +51,7 @@ Compile-time conditionals also work at the top level, selecting between function
 
 ```thrust
 @if(isLinux()) const PLATFORM: u32 = 2;
-@elif(isWindows()) const PLATFORM: u32 = 1;
+@else if(isWindows()) const PLATFORM: u32 = 1;
 @else const PLATFORM: u32 = 3;
 ```
 
@@ -59,7 +59,7 @@ The ``isUnix()`` predicate covers every Unix-like target at once, so a single br
 
 ```thrust
 @if(isUnix()) const SYSTEM: u32 = 0;
-@elif(isWindows()) const SYSTEM: u32 = 1;
+@else if(isWindows()) const SYSTEM: u32 = 1;
 ```
 
 The compiler only type-checks the branch that stays. A branch that will be dropped can contain code that would not compile on its own.

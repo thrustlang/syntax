@@ -4,19 +4,19 @@
 
 <img src= "https://github.com/thrustlang/.github/blob/main/assets/standard-text-separator.png" alt= "standard-separator" style= "width: 1hv;"> </img>
 
-The ``if`` statement runs a block when a condition is true. It can be chained with ``elif`` and given a fallback with ``else``.
+The ``if`` statement runs a block when a condition is true. It can be chained with ``else if`` and given a fallback with ``else``.
 
 ```thrust
 if value > 10 {
     // runs when value > 10
-} elif value > 5 {
+} else if value > 5 {
     // runs when value > 5 and the first check failed
 } else {
     // runs in any other case
 }
 ```
 
-The condition does not need parentheses. The form ``else if`` works the same as ``elif``.
+The condition does not need parentheses. Each ``else if`` carries its own condition.
 
 ```thrust
 if result >= 0 {
