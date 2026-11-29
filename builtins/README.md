@@ -32,6 +32,8 @@ const PAIR_FIELDS: usize = fieldCount(pair_u32);
 - ``isSameType(A, B)`` Returns ``true`` when both types are exactly the same.
 - ``isPtrLike(Type)`` Returns ``true`` when the type is a pointer or otherwise pointer-like.
 - ``isFixedArrayOfSize(Type, N)`` Returns ``true`` when the type is a fixed array of exactly ``N`` elements.
+- ``typeInfo(Type, detailed)`` Returns a constant ``CString`` with the type metadata used by ``std::debug``. ``detailed`` must be a constant ``bool``. See [Type metadata format](#type-metadata-format).
+- ``isStructTypeFromModule(Type, path)`` Returns ``true`` when the struct type comes from the module named by ``path``. Paths with ``::`` name standard library modules. Paths with ``/`` or ``\`` name local files relative to the current file. Returns ``false`` for non-struct types and non-matching modules.
 
 ```thrust
 if fixedArraySize(array[u8; 4]) != 4 { return 1; }
@@ -160,3 +162,109 @@ Normal string literals, written ``"text"``, are null-terminated. Non-null-termin
 
 > [!NOTE]
 > ``isSameType(A, B)`` compares types after removing ``const`` wrappers, so it checks practical type equivalence rather than strict spelling identity.
+
+
+## Type metadata format
+
+``typeInfo`` returns a script that describes how to read a value of a given type. The script separates literal text from values that the consumer reads from memory.
+
+The ``detailed`` argument controls whitespace. ``false`` produces the compact form. ``true`` adds line breaks and four-space indentation to structs and fixed arrays. Value tokens are the same in both forms.
+
+### Grammar
+
+```text
+script  = { literal | value }
+literal = "l|" text "|"
+value   = "v|" kind "|" size "|" offset "|"
+```
+
+``text`` may contain any character except ``|``. The protocol does not escape ``|``. ``size`` and ``offset`` are decimal numbers in bytes.
+
+The consumer scans the script from left to right. For an ``l`` token, it prints ``text`` unchanged. For a ``v`` token, it reads ``kind``, ``size`` and ``offset``, then reads ``size`` bytes from ``base + offset``.
+
+``offset`` is relative to the start of the value described by the current script. Nested structs and arrays use offsets relative to the top-level value because the compiler adds each parent offset while it writes the script.
+
+The ``kind`` field selects the reader:
+
+- ``b``: bool, 1 byte.
+- ``c``: char, 1 byte.
+- ``i``: signed integer, 1, 2, 4 or 8 bytes.
+- ``u``: unsigned integer, 1, 2, 4, 8 or 16 bytes.
+- ``f``: floating-point value, 4 or 8 bytes.
+- ``p``: pointer, pointer width.
+- ``s``: C string, pointer width.
+- ``t``: ``TString`` value. The size field is 0 and the consumer uses the ``TString`` layout.
+
+### Compact example
+
+For this struct on a 64-bit target:
+
+```thrust
+struct Point {
+    x: s32,
+    y: u64,
+}
+```
+
+``typeInfo(Point, false)`` produces:
+
+```text
+l|Point|l| { |l|x|l|: |v|i|4|0|l|,|l| |l|y|l|: |v|u|8|8|l| }|
+```
+
+The consumer prints ``Point``, then `` { ``, then the field name ``x``. The token ``v|i|4|0|`` reads a signed 4-byte value at offset 0. The field ``y`` uses ``v|u|8|8|`` because the layout places it at byte 8.
+
+With ``x = 42`` and ``y = 7``, the output is:
+
+```text
+Point { x: 42, y: 7 }
+```
+
+### Detailed example
+
+``typeInfo(Point, true)`` produces the same value tokens with literal line breaks and indentation:
+
+```text
+l|Point|l| {\n|l|    |l|x|l|: |v|i|4|0|l|,|l|\n|l|    |l|y|l|: |v|u|8|8|l|\n|l|}|
+```
+
+``\n`` represents an actual line break inside the literal text. The consumer prints:
+
+```text
+Point {
+    x: 42,
+    y: 7
+}
+```
+
+### Arrays
+
+Fixed arrays are flattened. Each element emits its own value token with an offset relative to the first element.
+
+For ``array[u16; 3]``, the compact script is:
+
+```text
+l|[|v|u|2|0|l|,|l| |v|u|2|2|l|,|l| |v|u|2|4|l|]|
+```
+
+The offsets are 0, 2 and 4. A detailed script adds line breaks and indentation between the elements.
+
+### Collection form of typeInfo
+
+For ``TArray`` and ``Vector``, ``typeInfo`` returns a collection header followed by an element script:
+
+```text
+C|data_offset|length_offset|element_size|detailed|script_length|element_script
+```
+
+The offsets and element size are bytes. ``detailed`` is ``1`` or ``0``. ``script_length`` is the byte length of the element script. ``std::debug`` uses this form to print the contents of ``TArray`` and ``Vector``.
+
+For an empty collection, ``length`` is ``0`` and the reader prints ``[]``. For a non-empty collection, the reader advances from the data pointer by ``element_size`` bytes for each element.
+
+### Limits
+
+- A ``|`` inside a literal breaks the script.
+- ``offset`` depends on the target layout.
+- The ``detailed`` argument must be a compile-time constant.
+- Types without a value representation use literal fallbacks such as ``<NativeVector>``, ``<extended-float>``, ``<fn>`` and ``void``.
+- ``isStructTypeFromModule`` compares canonical module identities. A local path is resolved relative to the file that contains the builtin call.
