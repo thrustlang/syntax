@@ -85,6 +85,31 @@ fn main() s32 @public {
 }
 ```
 
+## Fences
+
+``atomicFence(ordering)`` emits a standalone memory fence. It takes one ordering argument written with the atomic keyword literals:
+
+```thrust
+fn main() s32 @public {
+    var atomicRelax counter: u32 = 1;
+
+    var previous: u32 = atomicStore(counter, 42);
+
+    atomicFence(atomicGrab);
+    atomicFence(atomicDrop);
+    atomicFence(atomicSync);
+
+    if previous != 1 { return 1; }
+    if counter != 42 { return 2; }
+
+    return 0;
+}
+```
+
+A fence accepts ``atomicGrab`` (acquire), ``atomicDrop`` (release), ``atomicSync`` (acquire-release) or ``atomicStrict`` (sequentially consistent). ``atomicNone``, ``atomicFree`` and ``atomicRelax`` are rejected with ``E0056``, because they do not describe a fence.
+
+This syntax is **unstable**.
+
 ## Ordering rules
 
 The compiler rejects, with ``E0056``, orderings that LLVM cannot lower:

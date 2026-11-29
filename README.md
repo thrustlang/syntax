@@ -57,6 +57,7 @@ The lexer reserves these unstable keywords, types, and attributes when unstable 
 - ``function/`` Functions, the foreign function interface (FFI), and compiler intrinsics.
 - ``loops/`` Traditional loops such as `for`, `while`, and `loop`, with their control flow.
 - ``modules/`` Importing code between files and modules, and file-scoped compiler directives.
+- ``runtime/`` Reference counting runtimes with automatic deallocation, and the warnings that guard handle copies.
 - ``statements/`` Conditional statements, compile-time conditionals, and deferred execution.
 - ``structure/`` Traditional structures.
 - ``generics/`` Generics types.

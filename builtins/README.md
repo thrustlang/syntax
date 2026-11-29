@@ -34,6 +34,8 @@ const PAIR_FIELDS: usize = fieldCount(pair_u32);
 - ``isFixedArrayOfSize(Type, N)`` Returns ``true`` when the type is a fixed array of exactly ``N`` elements.
 - ``typeInfo(Type, detailed)`` Returns a constant ``CString`` with the type metadata used by ``std::debug``. ``detailed`` must be a constant ``bool``. See [Type metadata format](#type-metadata-format).
 - ``isStructTypeFromModule(Type, path)`` Returns ``true`` when the struct type comes from the module named by ``path``. Paths with ``::`` name standard library modules. Paths with ``/`` or ``\`` name local files relative to the current file. Returns ``false`` for non-struct types and non-matching modules.
+- ``hasDeallocator(Type)`` Returns ``true`` when the type has a deallocator: a ``@deallocator`` function whose single pointer parameter matches the type, or a deallocator derived by ``@runtimeDealloc``. The value is resolved when the type is concrete, so it can depend on a generic parameter.
+- ``deallocatorOf(Type)`` Returns a ``Fn[ptr] -> s32`` value that calls the deallocator of the type with a pointer to the value and returns zero. Compilation fails with ``E0019`` when the type has no deallocator. The value is resolved when the type is concrete.
 
 ```thrust
 if fixedArraySize(array[u8; 4]) != 4 { return 1; }
@@ -47,6 +49,7 @@ if isFixedArrayOfSize(array[u8; 4], 4) == false { return 4; }
 - ``file()`` Returns the current source file as a constant string.
 - ``fileLine()`` Returns the current source line, as ``u32``.
 - ``currentFuncName()`` Returns the name of the current function as a constant string.
+- ``currentModulePath()`` Returns the path of the module that contains the call, as a constant string with ``::`` separators. Standard library files report paths like ``std::collections::vector``; the root file and locally imported files report their base name.
 
 ### Compile-time checks
 

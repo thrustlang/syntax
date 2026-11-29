@@ -28,6 +28,7 @@ fn main() s32 @public {
 - ``@dealloc`` On a local variable, schedules automatic deallocation at scope exit. On a function, use ``@deallocator`` instead.
 - ``@dealloc(function)`` or ``@dealloc(module::function)`` On a local variable, schedules a specific cleanup function at scope exit.
 - ``@deallocator`` Marks a function as the deallocator for the type of its single pointer parameter.
+- ``@runtimeDealloc(module)`` On a struct, derives a ``@deallocator`` function that releases its fields. Fields are released in reverse declaration order; pointer and primitive fields are skipped. The argument names an imported module. A generic struct keeps its type parameters. The compiler reports ``W0001`` when no field can have a deallocator, and ``E0013`` when the struct already has an explicit ``@deallocator``.
 - ``@align(N)`` Sets the alignment of the value to ``N``. The compiler expects a literal unsigned integer. The semantic checker accepts power-of-two alignments up to ``128``.
 - ``@packed`` Uses a packed layout for a struct, without padding.
 
@@ -41,6 +42,19 @@ fn main() s32 @public {
     var raw @dealloc(mem::freeMemory): ptr = mem::allocateMemory(64);
 
     return 0;
+}
+```
+
+A derived deallocator turns a marked structure into a value the reference counting runtime can release:
+
+```thrust
+struct Session @runtimeDealloc(rc) {
+    data: vec::Vector[s32],
+    count: s32
+}
+
+fn keep(value: Session) rc::Rc[Session] {
+    return rc::newRcWithDrop[Session](value, deallocatorOf(Session));
 }
 ```
 
