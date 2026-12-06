@@ -48,6 +48,7 @@ if isFixedArrayOfSize(array[u8; 4], 4) == false { return 4; }
 
 - ``file()`` Returns the current source file as a constant string.
 - ``fileLine()`` Returns the current source line, as ``u32``.
+- ``currentCallLocation()`` Returns ``absolute-path:line:column`` for the call site as a constant string.
 - ``currentFuncName()`` Returns the name of the current function as a constant string.
 - ``currentModulePath()`` Returns the path of the module that contains the call, as a constant string with ``::`` separators. Standard library files report paths like ``std::collections::vector``; the root file and locally imported files report their base name.
 
