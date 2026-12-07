@@ -4,7 +4,7 @@
 
 <img src= "https://github.com/thrustlang/.github/blob/main/assets/standard-text-separator.png" alt= "standard-separator" style= "width: 1hv;"> </img>
 
-A function marked with ``@arbitraryArgs`` accepts any number of extra arguments. The extra arguments are collected into a variable arguments list (``va_list``) that the body reads with the ``arbitraryArgs`` builtins.
+A function marked with ``@arbitraryArgs`` accepts any number of extra arguments. The compiler collects them into a variable argument list (``va_list``) that the body reads with the ``arbitraryArgs`` builtins.
 
 ## Declaring a variadic function
 
@@ -14,7 +14,7 @@ fn printValues(fmt: CString) s32 @public @arbitraryArgs {
 }
 ```
 
-The named parameters are declared as usual; the extra arguments are implicit and not named. Callers can pass any number of them:
+The named parameters are declared as usual. The extra arguments need no declaration. Callers can pass any number of them:
 
 ```thrust
 printValues("%d %d", 1, 2);
@@ -22,7 +22,7 @@ printValues("%d %d", 1, 2);
 
 ## The hidden argument count
 
-The compiler prepends a hidden ``usize`` argument with the number of extra arguments passed at each call site. This lets the body know how many arguments it received.
+The compiler prepends a hidden ``usize`` argument holding the number of extra arguments passed at each call site, so the body can read how many it received.
 
 ```thrust
 fn countArgs(first: s32) s32 @public @arbitraryArgs {
@@ -34,7 +34,7 @@ fn countArgs(first: s32) s32 @public @arbitraryArgs {
 countArgs(0, 1, 2, 3);   // returns 3
 ```
 
-The hidden count is only added to variadic functions defined in Thrust without ``@extern``. FFI variadic functions (``@extern``) keep the C ABI and do not carry it.
+The hidden count is only added to variadic functions defined in Thrust without ``@extern``. FFI variadic functions (``@extern``) keep the C ABI, with no hidden count.
 
 ## Reading arguments
 
@@ -68,7 +68,7 @@ var label: ptr[char] = arbitraryArgFrom(list, ptr[char]);
 
 ### Reading in a separate function
 
-The reliable ``va_arg`` pattern reads the list from a parameter in another function. The ``collections::vector`` ``forEach`` builds on this:
+The ``va_arg`` pattern reads the list from a parameter in another function. The ``collections::vector`` ``forEach`` builds on this:
 
 ```thrust
 import std::collections::vector;
@@ -84,9 +84,9 @@ vector::forEach(ref values, addFactor, 10 as s32);
 
 ``forEach`` receives the extra arguments, copies the list on every iteration with ``arbitraryArgsCopy``, and passes the element pointer, the copy, and the hidden count to the callback.
 
-## Opting out with ``@noArgCount``
+## Disabling the hidden count with ``@noArgCount``
 
-A variadic function that forwards its list to an FFI variadic — such as the ``vprintf`` family — must not carry the hidden count, because its ABI has to stay C-compatible:
+A variadic function that forwards its list to an FFI variadic, such as the ``vprintf`` family, must not carry the hidden count, because its ABI must stay C-compatible:
 
 ```thrust
 fn print(fmt: CString) s32 @public @arbitraryArgs @noArgCount {

@@ -6,8 +6,8 @@
 
 Built-in functions are part of the compiler and the language. They come in two groups:
 
-- **Compile-time builtins.** They run while the compiler processes the code. They are called with normal call syntax and their result is known at compile time.
-- **Token builtins.** They are reserved words that the compiler lowers to LLVM operations directly.
+- **Compile-time builtins.** They run while the compiler processes the code, use normal call syntax, and produce a result known at compile time.
+- **Reserved Compiler builtins.** They are reserved words that the compiler lowers to LLVM operations directly.
 
 All builtins in this page are **stable**.
 
@@ -95,7 +95,7 @@ if isPointer(ptr[u32]) == false { return 2; }
 
 ### Target information
 
-The compiler targets a machine described by its target triple. These builtins report about it:
+The compiler targets a machine described by its target triple. These builtins describe that machine:
 
 - ``targetOS()``, ``targetArch()``, ``targetVendor()``, ``targetAbi()``, ``targetTriple()`` Return constant strings.
 - ``isUnix()``, ``isLinux()``, ``isWindows()``, ``isDarwin()``, ``isApple()``, ``isAix()``, ``isBSD()``, ``isFreeBSD()``, ``isNetBSD()``, ``isOpenBSD()``, ``isAndroid()``, ``isIOS()``, ``isSolaris()``, ``isHaiku()`` Return whether the target runs on that platform or OS family. ``isUnix()`` is true for any Unix-like target (Linux, Darwin/macOS, BSDs, Solaris/Illumos, AIX, Haiku).
@@ -109,11 +109,11 @@ The compiler targets a machine described by its target triple. These builtins re
 - ``targetCPU()``, ``targetCpuFeatures()`` Return the target CPU name and its enabled features as constant strings.
 - ``hasFeature("name")`` Returns whether the target CPU supports the given feature.
 
-These flags are useful with the compile-time conditionals documented in ``statements/compiletime.md``.
+Use these flags with the compile-time conditionals documented in ``statements/compiletime.md``.
 
 ## Host information
 
-The machine running the compiler reports information through these builtins:
+These builtins describe the machine running the compiler:
 
 - ``hostOsName()``, ``hostArch()``, ``hostEndian()`` Return the host operating system, architecture, and endianness as constant strings.
 - ``currentTimestamp()`` Returns the current timestamp, as ``usize``.
@@ -122,7 +122,7 @@ The machine running the compiler reports information through these builtins:
 - ``cpuCacheLineSize()`` Returns the host CPU cache line size, as ``usize``.
 - ``hostName()`` Returns the host name as a constant string.
 
-## Token builtins
+## Reserved Compiler builtins
 
 These names are reserved words. The compiler translates them directly to LLVM operations.
 
@@ -160,7 +160,7 @@ fn print(fmt: const array[char]) s32 @public @arbitraryArgs @extern("printf") @c
 
 ## Builtin type
 
-- ``CString`` is a builtin alias for ``array[char]``. String literals are constant string values; use ``const array[char]`` when the value must be viewed as immutable.
+- ``CString`` is a builtin alias for ``array[char]``. String literals are constant string values; use ``const array[char]`` when the value must stay immutable.
 
 Normal string literals, written ``"text"``, are null-terminated. Non-null-terminated string literals are written ``n#"text"``.
 
@@ -264,11 +264,3 @@ C|data_offset|length_offset|element_size|detailed|script_length|element_script
 The offsets and element size are bytes. ``detailed`` is ``1`` or ``0``. ``script_length`` is the byte length of the element script. ``std::debug`` uses this form to print the contents of ``TArray`` and ``Vector``.
 
 For an empty collection, ``length`` is ``0`` and the reader prints ``[]``. For a non-empty collection, the reader advances from the data pointer by ``element_size`` bytes for each element.
-
-### Limits
-
-- A ``|`` inside a literal breaks the script.
-- ``offset`` depends on the target layout.
-- The ``detailed`` argument must be a compile-time constant.
-- Types without a value representation use literal fallbacks such as ``<NativeVector>``, ``<extended-float>``, ``<fn>`` and ``void``.
-- ``isStructTypeFromModule`` compares canonical module identities. A local path is resolved relative to the file that contains the builtin call.

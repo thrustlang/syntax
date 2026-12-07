@@ -4,7 +4,7 @@
 
 <img src= "https://github.com/thrustlang/.github/blob/main/assets/standard-text-separator.png" alt= "standard-separator" style= "width: 1hv;"> </img>
 
-``std::rt`` ships two reference counting runtimes. ``std::rt::rc`` is single threaded and stable. ``std::rt::arc`` uses atomic counter updates and requires unstable mode.
+``std::rt`` provides two reference counting runtimes. ``std::rt::rc`` is single threaded and stable. ``std::rt::arc`` uses atomic counter updates and requires unstable mode.
 
 ## Box and handle
 
@@ -31,7 +31,7 @@ struct Rc [T] {
 ## Operations
 
 - ``newRc(value)`` and ``newArc(value)`` Allocate the box and return a handle with count ``1``. The dropper is resolved from the value type.
-- ``newRcWithDrop(value, dropper)`` and ``newArcWithDrop(value, dropper)`` Same, with an explicit ``Fn[ptr] -> s32`` dropper that receives the address of the value.
+- ``newRcWithDrop(value, dropper)`` and ``newArcWithDrop(value, dropper)`` Like the previous two, but with an explicit ``Fn[ptr] -> s32`` dropper that receives the address of the value.
 - ``clone(handle)`` Increments the count and returns a handle to the same box.
 - ``retain(handle)`` Increments the count.
 - ``release(handle)`` Consumes the handle. The last release runs the dropper and frees the box.
@@ -40,7 +40,7 @@ struct Rc [T] {
 - ``strongCount(handle)`` Returns the current count.
 - ``dropRc`` and ``dropArc`` Wrap ``release`` with ``@deallocator``, so ``@dealloc`` also works.
 
-Handles are move-only. Copying one does not retain the box, so both slots release the same box at scope exit. Use ``clone`` to share. The compiler reports a warning on the copy sites it can see; see [Runtime warnings](#runtime-warnings).
+Handles are move-only. Copying one does not retain the box, so both slots release the same box at scope exit. Use ``clone`` to share. The compiler warns about the copies it can detect.
 
 ## Automatic release
 
@@ -66,11 +66,11 @@ fn main() s32 @public {
 }
 ```
 
-The same applies to ``TArray``, ``VecDeque``, ``Stack``, ``Queue``, ``HashMap``, ``HashSet`` and ``TString``. These collection deallocators release the internal buffer; the contents of the elements are not released.
+This also holds for ``TArray``, ``VecDeque``, ``Stack``, ``Queue``, ``HashMap``, ``HashSet`` and ``TString``. These collection deallocators release the internal buffer; the contents of the elements are not released.
 
 ## User structures
 
-A structure marked with ``@runtimeDealloc(module)`` gets a derived deallocator that releases its fields. Marked structures are created with ``newRcWithDrop`` and ``deallocatorOf``:
+A structure marked with ``@runtimeDealloc(module)`` receives a derived deallocator that releases its fields. Marked structures are created with ``newRcWithDrop`` and ``deallocatorOf``:
 
 ```thrust
 import std::rt::rc;
@@ -93,23 +93,7 @@ fn main() s32 @public {
 }
 ```
 
-``deallocatorOf`` is resolved in the unit that contains the call, where the structure is visible. ``newRc`` alone uses an empty dropper for structure types that the runtime module cannot see.
-
-## Compiler contract
-
-Each runtime module exports one release hook with a fixed name: ``rtRcRelease`` in ``std::rt::rc`` and ``rtArcRelease`` in ``std::rt::arc``. The hook receives the address of a handle slot, consumes it, and frees the box when the count reaches zero. The backend declares and calls these symbols by name; renaming them breaks the contract.
-
-## Runtime warnings
-
-The linter reports the handle operations that leave the runtime model undefined:
-
-| Warning | Situation |
-|---|---|
-| ``W0034`` | A handle is copied without ``clone``. |
-| ``W0035`` | A handle local is returned, or a handle parameter is returned without ``clone``. |
-| ``W0036`` | A handle is assigned over another handle without ``clone``. |
-
-Each code can be disabled with ``directive "--disable-warnings=W0034";`` and the same form for the other codes.
+``deallocatorOf`` is resolved in the unit that contains the call, where the structure is visible. ``newRc`` alone uses an empty dropper for structure types that are not visible to the runtime module.
 
 ## Unstable mode
 
